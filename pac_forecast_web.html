@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAC Edge Forecast 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: #252525;
+            min-height: 100vh;
+            padding: 10px;
+            margin: 0;
+            color: #FBFBFB;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            background: #2e2e2e;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #C41E3A;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 4px solid #A01A2F;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 25px;
+            background: #252525;
+            border-bottom: 2px solid #404040;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #FBFBFB;
+            min-width: 120px;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 10px 15px;
+            border: 2px solid #404040;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #404040;
+            color: #FBFBFB;
+            transition: all 0.3s;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: #C41E3A;
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.2);
+        }
+
+        .tabs {
+            display: flex;
+            background: #2e2e2e;
+            border-bottom: 2px solid #404040;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #B0B0B0;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #404040;
+            color: #FBFBFB;
+        }
+
+        .tab.active {
+            color: #C41E3A;
+            border-bottom-color: #C41E3A;
+            background: #252525;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            background: #252525;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            background: #C41E3A;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+            font-size: 1.2em;
+            font-weight: 600;
+            border-left: 4px solid #A01A2F;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            overflow-y: visible;
+            border: 2px solid #404040;
+            border-radius: 0 0 8px 8px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+            background: #2e2e2e;
+        }
+
+        thead {
+            background: #404040;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #FBFBFB;
+            border-bottom: 2px solid #404040;
+            position: sticky;
+            top: 0;
+            background: #404040;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #404040;
+            color: #FBFBFB;
+        }
+
+        tbody tr:hover {
+            background: #404040;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #404040;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #404040;
+            color: #FBFBFB;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #C41E3A;
+            box-shadow: 0 0 0 2px rgba(196, 30, 58, 0.2);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #B0B0B0;
+            opacity: 0.7;
+        }
+
+        select {
+            background: #404040;
+            color: #FBFBFB;
+        }
+
+        select option {
+            background: #404040;
+            color: #FBFBFB;
+        }
+
+        .category-row {
+            background: #404040 !important;
+            font-weight: 600;
+            color: #C41E3A;
+        }
+
+        .total-row {
+            background: #404040 !important;
+            font-weight: 600;
+            color: #C41E3A;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #C41E3A;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #A01A2F;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 25px;
+            background: #2e2e2e;
+            border-top: 2px solid #404040;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #2e2e2e;
+            border-radius: 8px;
+            border: 2px solid #404040;
+        }
+
+        .form-group h3 {
+            margin-bottom: 15px;
+            color: #FBFBFB;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row label {
+            font-weight: 600;
+            color: #FBFBFB;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .summary-card {
+            background: #2e2e2e;
+            color: #FBFBFB;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #C41E3A;
+        }
+
+        .summary-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(196, 30, 58, 0.3);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            padding: 20px;
+        }
+
+        .dashboard-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .kpi-card {
+            flex: 1;
+            min-width: 250px;
+            background: #2e2e2e;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #C41E3A;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .kpi-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .kpi-content {
+            flex: 1;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: #B0B0B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FBFBFB;
+            margin-bottom: 5px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        .kpi-change.positive {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .dashboard-card {
+            flex: 1;
+            min-width: 300px;
+            background: #2e2e2e;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.2em;
+            color: #FBFBFB;
+            border-bottom: 2px solid #404040;
+            padding-bottom: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-item {
+            padding: 15px;
+            background: #404040;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #B0B0B0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FBFBFB;
+        }
+
+        #topClientsList {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .client-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #404040;
+            border-radius: 8px;
+            border-left: 4px solid #C41E3A;
+        }
+
+        .client-name {
+            font-weight: 600;
+            color: #FBFBFB;
+        }
+
+        .client-revenue {
+            font-weight: 700;
+            color: #C41E3A;
+        }
+
+        .month-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 6px;
+            background: #404040;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .month-name {
+            font-weight: 600;
+            color: #FBFBFB;
+        }
+
+        .month-values {
+            display: flex;
+            gap: 15px;
+        }
+
+        .month-value {
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .month-value-label {
+            font-size: 10px;
+            color: #B0B0B0;
+            text-transform: uppercase;
+        }
+
+        .month-value-amount {
+            font-weight: 700;
+            color: #FBFBFB;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group label {
+                min-width: auto;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PAC Edge Forecast 2026</h1>
+            <p>Planning and Analysis Cycle - Budget Forecast Generator</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Year:</label>
+                <input type="number" id="year" value="2026" min="2020" max="2030" style="width: 100px;">
+            </div>
+            <div class="control-group">
+                <label>Area of Responsibility:</label>
+                <input type="text" id="area" value="Product Development / Software Engineering / Manufacturing" style="min-width: 400px;">
+            </div>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('detail')">Project Detail</button>
+            <button class="tab" onclick="switchTab('summary')">Summary</button>
+            <button class="tab" onclick="switchTab('dashboard')">Dashboard</button>
+        </div>
+
+        <!-- Project Detail Tab -->
+        <div id="detail" class="tab-content active">
+            <div class="form-group">
+                <h3>Add New Project</h3>
+                <div class="form-row">
+                    <div>
+                        <label>Project/Cost Centre Name:</label>
+                        <input type="text" id="projectName" placeholder="e.g., Gillig, Amazon">
+                    </div>
+                    <div>
+                        <label>Total Revenue:</label>
+                        <input type="number" id="projectRevenue" step="1" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label>Start Month:</label>
+                        <select id="projectStartMonth" style="padding: 10px 15px; border: 2px solid #404040; border-radius: 6px; font-size: 14px; width: 100%; background: #404040; color: #FBFBFB;">
+                            <option value="0">January</option>
+                            <option value="1">February</option>
+                            <option value="2">March</option>
+                            <option value="3">April</option>
+                            <option value="4">May</option>
+                            <option value="5">June</option>
+                            <option value="6">July</option>
+                            <option value="7">August</option>
+                            <option value="8">September</option>
+                            <option value="9">October</option>
+                            <option value="10">November</option>
+                            <option value="11">December</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-success" onclick="addProject()">Add Project</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">Project Details</div>
+                <div class="table-container">
+                    <table id="projectTable">
+                        <thead>
+                            <tr>
+                                <th>Project</th>
+                                <th>Area</th>
+                                <th>Start Month</th>
+                                <th>Cost Type</th>
+                                <th>%</th>
+                                <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+                                <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Tab -->
+        <div id="summary" class="tab-content">
+            <div class="summary-card">
+                <h3>Forecast Summary - <span id="summaryYear"></span></h3>
+                <div class="summary-row">
+                    <span>Area of Responsibility:</span>
+                    <span id="summaryArea"></span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Financial Overview</h3>
+                <div class="summary-row">
+                    <span>Total Turnover:</span>
+                    <span id="summaryTurnover">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Direct Costs:</span>
+                    <span id="summaryDirect">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Gross Margin:</span>
+                    <span id="summaryMargin">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Gross Margin %:</span>
+                    <span id="summaryMarginPct">0.00%</span>
+                </div>
+                <div class="summary-row">
+                    <span>Total Overheads:</span>
+                    <span id="summaryOverhead">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Operating Profit/(Loss):</span>
+                    <span id="summaryProfit">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Operating Profit %:</span>
+                    <span id="summaryProfitPct">0.00%</span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>Monthly Forecast Chart</h3>
+                <div style="margin-top: 20px; margin-bottom: 15px;">
+                    <label style="font-weight: 500; margin-right: 10px; color: #FBFBFB;">Chart View:</label>
+                    <select id="chartView" onchange="updateChart()" style="padding: 8px 15px; border: 1px solid #C41E3A; border-radius: 6px; font-size: 14px; cursor: pointer; background: #404040; color: #FBFBFB;">
+                        <option value="overview">Overview (Revenue, Costs, Gross Margin)</option>
+                        <option value="clients">Per Client Breakdown</option>
+                        <option value="cumulative">Cumulative Gross Margin</option>
+                    </select>
+                </div>
+                <div style="position: relative; height: 500px; margin-top: 20px;">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <div class="dashboard-container">
+                <!-- KPI Cards Row -->
+                <div class="dashboard-row">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: #C41E3A;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Total Revenue</div>
+                            <div class="kpi-value" id="dashboardRevenue">$0</div>
+                            <div class="kpi-change positive">Annual Forecast</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: #dc2626;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M17 9V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2m2 4h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm7-5a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Total Costs</div>
+                            <div class="kpi-value" id="dashboardCosts">$0</div>
+                            <div class="kpi-change">Direct Costs</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: #059669;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Gross Margin</div>
+                            <div class="kpi-value" id="dashboardMargin">$0</div>
+                            <div class="kpi-change" id="dashboardMarginPct">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="dashboard-row">
+                    <div class="dashboard-card" style="flex: 2;">
+                        <h3>Monthly Performance</h3>
+                        <div style="position: relative; height: 300px; margin-top: 15px;">
+                            <canvas id="dashboardMonthlyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card" style="flex: 1;">
+                        <h3>Top Clients</h3>
+                        <div id="topClientsList" style="margin-top: 15px;">
+                            <div style="text-align: center; color: #999; padding: 40px;">No clients data</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics Row -->
+                <div class="dashboard-row">
+                    <div class="dashboard-card">
+                        <h3>Financial Ratios</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-label">Gross Margin %</div>
+                                <div class="metric-value" id="metricGrossMargin">0%</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Cost Ratio</div>
+                                <div class="metric-value" id="metricCostRatio">0%</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Annual COE Budget <span style="font-size: 0.75em; opacity: 0.8;">(COE Overhead)</span></div>
+                                <div class="metric-value" id="metricBusinessUnitBudget">$0</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Avg Monthly Revenue</div>
+                                <div class="metric-value" id="metricAvgRevenue">$0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Project Summary</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-label">Total Clients</div>
+                                <div class="metric-value" id="metricTotalClients">0</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Active Clients</div>
+                                <div class="metric-value" id="metricActiveClients">0</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Avg Project Value</div>
+                                <div class="metric-value" id="metricAvgProjectValue">$0</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Revenue per Client</div>
+                                <div class="metric-value" id="metricRevenuePerClient">$0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Monthly Breakdown</h3>
+                        <div id="monthlyBreakdown" style="margin-top: 15px; max-height: 300px; overflow-y: auto;">
+                            <div style="text-align: center; color: #999; padding: 40px;">No data available</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="exportToExcel()">Export to Excel</button>
+            <button class="btn btn-success" onclick="importFromExcel()">Import from Excel</button>
+            <button class="btn btn-success" onclick="saveData()">Save Data (JSON)</button>
+            <button class="btn btn-secondary" onclick="loadData()">Load Data (JSON)</button>
+            <button class="btn btn-primary" onclick="exportStandaloneHTML()">Export Standalone HTML</button>
+            <button class="btn btn-primary" onclick="updateSummary()">Update Summary</button>
+            <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileLoad(event)">
+    <input type="file" id="excelInput" accept=".xlsx,.xls" style="display: none;" onchange="handleExcelImport(event)">
+
+    <script>
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        let projects = []; // Keep for backward compatibility
+        let forecastChart = null;
+        let dashboardChart = null;
+        let db = null; // SQLite database
+        
+        // Initialize SQLite database
+        async function initDatabase() {
+            try {
+                const SQL = await initSqlJs({
+                    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+                });
+                
+                // Create new database
+                db = new SQL.Database();
+                
+                // Create tables
+                db.run(`
+                    CREATE TABLE IF NOT EXISTS projects (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        originalName TEXT,
+                        revenue REAL NOT NULL,
+                        startMonth INTEGER DEFAULT 0,
+                        costCodes TEXT,
+                        regions TEXT,
+                        area TEXT,
+                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                `);
+                
+                db.run(`
+                    CREATE TABLE IF NOT EXISTS costs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        project_id INTEGER NOT NULL,
+                        type TEXT NOT NULL,
+                        pct REAL NOT NULL,
+                        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+                    )
+                `);
+                
+                db.run(`
+                    CREATE TABLE IF NOT EXISTS monthly_values (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        project_id INTEGER NOT NULL,
+                        cost_id INTEGER,
+                        month_index INTEGER NOT NULL,
+                        value REAL NOT NULL,
+                        FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
+                        FOREIGN KEY (cost_id) REFERENCES costs(id) ON DELETE CASCADE
+                    )
+                `);
+                
+                db.run(`
+                    CREATE TABLE IF NOT EXISTS settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT
+                    )
+                `);
+                
+                // Load existing data from localStorage if available
+                loadDatabaseFromStorage(SQL);
+                
+                // Sync projects array from database
+                syncProjectsFromDB();
+                
+                console.log('SQLite database initialized successfully');
+            } catch (error) {
+                console.error('Error initializing SQLite:', error);
+                // Fallback to in-memory array if SQLite fails
+                showAlert('Database initialization failed. Using in-memory storage.', 'error');
+            }
+        }
+        
+        // Load database from localStorage
+        function loadDatabaseFromStorage(SQL) {
+            try {
+                const savedDb = localStorage.getItem('pac_forecast_db');
+                if (savedDb && SQL) {
+                    const uint8Array = new Uint8Array(JSON.parse(savedDb));
+                    db = new SQL.Database(uint8Array);
+                    console.log('Database loaded from localStorage');
+                    
+                    // Load settings
+                    try {
+                        const settingsRows = db.exec('SELECT key, value FROM settings');
+                        if (settingsRows.length > 0) {
+                            const columns = settingsRows[0].columns;
+                            const values = settingsRows[0].values;
+                            for (let i = 0; i < values.length; i++) {
+                                const row = {};
+                                columns.forEach((col, idx) => {
+                                    row[col] = values[i][idx];
+                                });
+                                if (row.key === 'year') {
+                                    document.getElementById('year').value = row.value || 2026;
+                                } else if (row.key === 'area') {
+                                    document.getElementById('area').value = row.value || '';
+                                }
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error loading settings:', error);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading database from storage:', error);
+            }
+        }
+        
+        // Save database to localStorage
+        function saveDatabaseToStorage() {
+            try {
+                if (db) {
+                    const data = db.export();
+                    const buffer = Array.from(data);
+                    localStorage.setItem('pac_forecast_db', JSON.stringify(buffer));
+                    console.log('Database saved to localStorage');
+                }
+            } catch (error) {
+                console.error('Error saving database to storage:', error);
+            }
+        }
+        
+        // Sync projects array from database (for backward compatibility)
+        function syncProjectsFromDB() {
+            if (!db) return;
+            
+            try {
+                projects = [];
+                const projectRows = db.exec('SELECT * FROM projects ORDER BY id');
+                
+                if (projectRows.length > 0) {
+                    const columns = projectRows[0].columns;
+                    const values = projectRows[0].values;
+                    
+                    for (let i = 0; i < values.length; i++) {
+                        const row = {};
+                        columns.forEach((col, idx) => {
+                            row[col] = values[i][idx];
+                        });
+                        
+                        // Get costs for this project
+                        const costRows = db.exec(`SELECT type, pct FROM costs WHERE project_id = ${row.id}`);
+                        const costs = [];
+                        if (costRows.length > 0) {
+                            const costColumns = costRows[0].columns;
+                            const costValues = costRows[0].values;
+                            for (let j = 0; j < costValues.length; j++) {
+                                const costRow = {};
+                                costColumns.forEach((col, idx) => {
+                                    costRow[col] = costValues[j][idx];
+                                });
+                                costs.push({ type: costRow.type, pct: costRow.pct });
+                            }
+                        }
+                        
+                        projects.push({
+                            id: row.id,
+                            name: row.name,
+                            originalName: row.originalName,
+                            revenue: row.revenue,
+                            startMonth: row.startMonth || 0,
+                            costCodes: row.costCodes || '',
+                            regions: row.regions || '',
+                            area: row.area || '',
+                            costs: costs
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error syncing projects from database:', error);
+            }
+        }
+        
+        // Helper function to format currency without decimals
+        function formatCurrency(value) {
+            return '$' + Math.round(value).toLocaleString();
+        }
+        
+        // Helper function to format number without decimals
+        function formatNumber(value) {
+            return Math.round(value).toLocaleString();
+        }
+
+        // Initialize calculations
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initDatabase();
+            updateSummary();
+        });
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'summary') {
+                updateSummary();
+                // Small delay to ensure canvas is visible before rendering chart
+                setTimeout(() => updateChart(), 100);
+            } else if (tabName === 'dashboard') {
+                updateDashboard();
+                // Small delay to ensure canvas is visible before rendering chart
+                setTimeout(() => updateDashboardChart(), 100);
+            }
+        }
+
+
+        function addProject() {
+            const name = document.getElementById('projectName').value.trim();
+            const revenue = parseFloat(document.getElementById('projectRevenue').value) || 0;
+            const startMonth = parseInt(document.getElementById('projectStartMonth').value) || 0;
+
+            if (!name) {
+                showAlert('Please enter a project name', 'error');
+                return;
+            }
+
+            if (revenue <= 0) {
+                showAlert('Please enter a valid revenue amount', 'error');
+                return;
+            }
+
+            const costs = [
+                { type: 'PAC Direct Cost', pct: 0.63 },
+                { type: 'Sub-Contractor Costs', pct: 0.0 },
+                { type: 'Materials', pct: 0.0 },
+                { type: 'Expenses', pct: 0.06 },
+                { type: 'Business Unit Direct OH', pct: 0.07 }
+            ];
+
+            // Add to SQLite database
+            if (db) {
+                try {
+                    db.run('INSERT INTO projects (name, originalName, revenue, startMonth, costCodes, regions, area) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                        [name, name, revenue, startMonth, '', '', '']);
+                    
+                    const projectId = db.exec('SELECT last_insert_rowid() as id');
+                    const id = projectId[0].values[0][0];
+                    
+                    // Insert costs
+                    costs.forEach(cost => {
+                        db.run('INSERT INTO costs (project_id, type, pct) VALUES (?, ?, ?)',
+                            [id, cost.type, cost.pct]);
+                    });
+                    
+                    saveDatabaseToStorage();
+                } catch (error) {
+                    console.error('Error adding project to database:', error);
+                }
+            }
+
+            // Also add to projects array for backward compatibility
+            const project = {
+                id: db ? db.exec('SELECT last_insert_rowid() as id')[0].values[0][0] : projects.length,
+                name: name,
+                originalName: name,
+                revenue: revenue,
+                startMonth: startMonth,
+                costCodes: '',
+                regions: '',
+                area: '',
+                costs: costs
+            };
+
+            projects.push(project);
+            syncProjectsFromDB(); // Ensure sync
+            renderProjects();
+            updateSummary();
+            updateDashboard();
+            
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectRevenue').value = '';
+            document.getElementById('projectStartMonth').value = '0';
+            showAlert('Project added successfully', 'success');
+        }
+
+
+        function updateCostPercentage(projectIdx, costIdx, pctValue) {
+            const project = projects[projectIdx];
+            const cost = project.costs[costIdx];
+            
+            // Convert percentage to decimal (round to whole number)
+            const newPct = Math.round(parseFloat(pctValue)) / 100;
+            if (isNaN(newPct) || newPct < 0 || newPct > 1) {
+                showAlert('Percentage must be between 0 and 100', 'error');
+                renderProjects();
+                return;
+            }
+            
+            cost.pct = newPct;
+            
+            // Update in SQLite database
+            if (db && project.id) {
+                try {
+                    // Get cost ID
+                    const costRows = db.exec(`SELECT id FROM costs WHERE project_id = ${project.id} ORDER BY id`);
+                    if (costRows.length > 0 && costIdx < costRows[0].values.length) {
+                        const costId = costRows[0].values[costIdx][0];
+                        db.run('UPDATE costs SET pct = ? WHERE id = ?', [newPct, costId]);
+                        saveDatabaseToStorage();
+                    }
+                } catch (error) {
+                    console.error('Error updating cost percentage in database:', error);
+                }
+            }
+            
+            // Re-render to update all calculations
+            renderProjects();
+            updateSummary();
+            updateDashboard();
+        }
+
+        function deleteProject(idx) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                const project = projects[idx];
+                
+                // Delete from SQLite database
+                if (db && project.id) {
+                    try {
+                        db.run('DELETE FROM projects WHERE id = ?', [project.id]);
+                        saveDatabaseToStorage();
+                    } catch (error) {
+                        console.error('Error deleting project from database:', error);
+                    }
+                }
+                
+                projects.splice(idx, 1);
+                syncProjectsFromDB(); // Ensure sync
+                renderProjects();
+                updateSummary();
+                updateDashboard();
+                showAlert('Project deleted', 'success');
+            }
+        }
+
+        function calculateMonthlyTotals() {
+            const monthlyRevenue = Array(12).fill(0);
+            const monthlyCosts = Array(12).fill(0);
+            const monthlyMargin = Array(12).fill(0);
+            const cumulativeMargin = Array(12).fill(0);
+            const clientData = {};
+
+            projects.forEach(project => {
+                const startMonth = project.startMonth !== undefined ? project.startMonth : 0;
+                const monthsRemaining = 12 - startMonth;
+                
+                // Get client name (use originalName or name)
+                const clientName = project.originalName || project.name.split(' - ')[0];
+                
+                // Initialize client data if not exists
+                if (!clientData[clientName]) {
+                    clientData[clientName] = {
+                        revenue: Array(12).fill(0),
+                        costs: Array(12).fill(0),
+                        margin: Array(12).fill(0)
+                    };
+                }
+                
+                // Calculate monthly revenue
+                const monthlyRev = project.revenue / monthsRemaining;
+                for (let m = startMonth; m < 12; m++) {
+                    monthlyRevenue[m] += monthlyRev;
+                    clientData[clientName].revenue[m] += monthlyRev;
+                }
+
+                // Calculate monthly costs
+                let projectMonthlyCosts = Array(12).fill(0);
+                project.costs.forEach(cost => {
+                    const costTotal = project.revenue * cost.pct;
+                    const monthlyCost = costTotal / monthsRemaining;
+                    for (let m = startMonth; m < 12; m++) {
+                        monthlyCosts[m] += monthlyCost;
+                        projectMonthlyCosts[m] += monthlyCost;
+                        clientData[clientName].costs[m] += monthlyCost;
+                    }
+                });
+
+                // Calculate client margin
+                for (let m = 0; m < 12; m++) {
+                    clientData[clientName].margin[m] = clientData[clientName].revenue[m] - clientData[clientName].costs[m];
+                }
+            });
+
+            // Calculate monthly margin and cumulative margin
+            let cumulative = 0;
+            for (let m = 0; m < 12; m++) {
+                monthlyMargin[m] = monthlyRevenue[m] - monthlyCosts[m];
+                cumulative += monthlyMargin[m];
+                cumulativeMargin[m] = cumulative;
+            }
+
+            // Round all values
+            const roundArray = arr => arr.map(v => Math.round(v));
+
+            return {
+                revenue: roundArray(monthlyRevenue),
+                costs: roundArray(monthlyCosts),
+                margin: roundArray(monthlyMargin),
+                cumulativeMargin: roundArray(cumulativeMargin),
+                clients: Object.keys(clientData).map(clientName => ({
+                    name: clientName,
+                    revenue: roundArray(clientData[clientName].revenue),
+                    costs: roundArray(clientData[clientName].costs),
+                    margin: roundArray(clientData[clientName].margin)
+                }))
+            };
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('forecastChart');
+            if (!ctx) return;
+
+            const monthlyData = calculateMonthlyTotals();
+            const chartView = document.getElementById('chartView') ? document.getElementById('chartView').value : 'overview';
+
+            // Destroy existing chart if it exists
+            if (forecastChart) {
+                forecastChart.destroy();
+            }
+
+            let chartConfig = {};
+
+            if (chartView === 'overview') {
+                // Overview chart: Revenue, Costs, Margin
+                chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Revenue',
+                                data: monthlyData.revenue,
+                                backgroundColor: '#059669',
+                                borderColor: '#047857',
+                                borderWidth: 2,
+                                borderRadius: 4,
+                                order: 1
+                            },
+                            {
+                                label: 'Direct Costs',
+                                data: monthlyData.costs.map(v => -v),
+                                backgroundColor: '#dc2626',
+                                borderColor: '#b91c1c',
+                                borderWidth: 2,
+                                borderRadius: 4,
+                                order: 2
+                            },
+                            {
+                                label: 'Gross Margin',
+                                data: monthlyData.margin,
+                                type: 'line',
+                                borderColor: '#ea580c',
+                                backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 5,
+                                pointBackgroundColor: '#ea580c',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                order: 0,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: getChartOptions('overview', monthlyData)
+                };
+            } else if (chartView === 'clients') {
+                // Per-client breakdown - varied distinct colors (revenue only)
+                const colors = [
+                    '#059669',   // Green
+                    '#3b82f6',   // Blue
+                    '#7c3aed',   // Purple
+                    '#ea580c',   // Orange
+                    '#06b6d4',   // Cyan
+                    '#f59e0b',   // Amber
+                    '#ec4899',   // Pink
+                    '#10b981',   // Emerald
+                    '#6366f1',   // Indigo
+                    '#f97316'    // Orange Red
+                ];
+                
+                const revenueDatasets = monthlyData.clients.map((client, idx) => {
+                    const baseColor = colors[idx % colors.length];
+                    return {
+                        label: `${client.name}`,
+                        data: client.revenue,
+                        backgroundColor: baseColor,
+                        borderColor: baseColor,
+                        borderWidth: 2,
+                        borderRadius: 4
+                    };
+                });
+
+                chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: revenueDatasets
+                    },
+                    options: getChartOptions('clients', monthlyData)
+                };
+            } else if (chartView === 'cumulative') {
+                // Cumulative margin chart
+                chartConfig = {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Monthly Gross Margin',
+                                data: monthlyData.margin,
+                                borderColor: '#ea580c',
+                                backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#ea580c',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                tension: 0.4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Cumulative Gross Margin',
+                                data: monthlyData.cumulativeMargin,
+                                borderColor: '#059669',
+                                backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#059669',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                tension: 0.4,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: getChartOptions('cumulative', monthlyData)
+                };
+            }
+
+            forecastChart = new Chart(ctx, chartConfig);
+        }
+
+        function getChartOptions(viewType, monthlyData) {
+            const baseOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 12,
+                            font: {
+                                size: 12,
+                                weight: '500'
+                            },
+                            filter: function(legendItem, chartData) {
+                                // Show all legends
+                                return true;
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                        padding: 12,
+                        titleFont: {
+                            size: 13,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 12
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                const value = context.parsed.y;
+                                if (value < 0 || label.includes('Costs')) {
+                                    label += formatCurrency(Math.abs(value));
+                                } else {
+                                    label += formatCurrency(value);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 11,
+                                weight: '500'
+                            },
+                            color: '#666'
+                        }
+                    },
+                    y: {
+                        beginAtZero: viewType === 'clients' ? true : false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 10
+                            },
+                            color: '#666',
+                            callback: function(value) {
+                                return formatCurrency(Math.abs(value));
+                            }
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            };
+
+            if (viewType === 'cumulative' || viewType === 'overview') {
+                baseOptions.scales.y1 = {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    beginAtZero: false,
+                    grid: {
+                        drawOnChartArea: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 10
+                        },
+                        color: '#666',
+                        callback: function(value) {
+                            return formatCurrency(value);
+                        }
+                    }
+                };
+            }
+
+            return baseOptions;
+        }
+
+        function updateSummary() {
+            const year = document.getElementById('year').value;
+            const area = document.getElementById('area').value;
+            
+            document.getElementById('summaryYear').textContent = year;
+            document.getElementById('summaryArea').textContent = area;
+
+            // Calculate totals from projects
+            let turnover = 0;
+            let direct = 0;
+            
+            projects.forEach(project => {
+                turnover += project.revenue;
+                project.costs.forEach(cost => {
+                    direct += project.revenue * cost.pct;
+                });
+            });
+
+            const margin = turnover - direct;
+            const profit = margin; // No overheads in project view
+
+            document.getElementById('summaryTurnover').textContent = formatCurrency(turnover);
+            document.getElementById('summaryDirect').textContent = formatCurrency(direct);
+            document.getElementById('summaryMargin').textContent = formatCurrency(margin);
+            document.getElementById('summaryMarginPct').textContent = turnover > 0 ? `${Math.round(margin / turnover * 100)}%` : '0%';
+            document.getElementById('summaryOverhead').textContent = formatCurrency(0);
+            document.getElementById('summaryProfit').textContent = formatCurrency(profit);
+            document.getElementById('summaryProfitPct').textContent = turnover > 0 ? `${Math.round(profit / turnover * 100)}%` : '0%';
+
+            // Update chart
+            updateChart();
+        }
+
+        function updateDashboard() {
+            const monthlyData = calculateMonthlyTotals();
+            
+            // Calculate totals
+            let totalRevenue = 0;
+            let totalCosts = 0;
+            let totalMargin = 0;
+            
+            projects.forEach(project => {
+                totalRevenue += project.revenue;
+                project.costs.forEach(cost => {
+                    totalCosts += project.revenue * cost.pct;
+                });
+            });
+            
+            totalMargin = totalRevenue - totalCosts;
+            const marginPct = totalRevenue > 0 ? Math.round((totalMargin / totalRevenue) * 100) : 0;
+            const profitPct = totalRevenue > 0 ? Math.round((totalMargin / totalRevenue) * 100) : 0;
+
+            // Update KPI cards
+            document.getElementById('dashboardRevenue').textContent = formatCurrency(totalRevenue);
+            document.getElementById('dashboardCosts').textContent = formatCurrency(totalCosts);
+            document.getElementById('dashboardMargin').textContent = formatCurrency(totalMargin);
+            document.getElementById('dashboardMarginPct').textContent = `${marginPct}%`;
+
+            // Update Financial Ratios
+            const grossMarginPct = totalRevenue > 0 ? Math.round((totalMargin / totalRevenue) * 100) : 0;
+            const costRatio = totalRevenue > 0 ? Math.round((totalCosts / totalRevenue) * 100) : 0;
+            const avgMonthlyRevenue = Math.round(totalRevenue / 12);
+            
+            // Calculate Annual COE Budget (sum of all Business Unit Direct OH costs)
+            let businessUnitDirectBudget = 0;
+            projects.forEach(project => {
+                project.costs.forEach(cost => {
+                    if (cost.type === 'Business Unit Direct OH') {
+                        businessUnitDirectBudget += project.revenue * cost.pct;
+                    }
+                });
+            });
+
+            document.getElementById('metricGrossMargin').textContent = `${grossMarginPct}%`;
+            document.getElementById('metricCostRatio').textContent = `${costRatio}%`;
+            document.getElementById('metricBusinessUnitBudget').textContent = formatCurrency(businessUnitDirectBudget);
+            document.getElementById('metricAvgRevenue').textContent = formatCurrency(avgMonthlyRevenue);
+
+            // Update Project Summary
+            // Count unique clients (using originalName if available, otherwise name)
+            const uniqueClients = new Set();
+            projects.forEach(project => {
+                const clientName = project.originalName || project.name.split(' - ')[0] || project.name;
+                uniqueClients.add(clientName);
+            });
+            
+            const avgProjectValue = projects.length > 0 ? Math.round(totalRevenue / projects.length) : 0;
+            const revenuePerClient = uniqueClients.size > 0 ? Math.round(totalRevenue / uniqueClients.size) : 0;
+
+            document.getElementById('metricTotalClients').textContent = uniqueClients.size;
+            document.getElementById('metricActiveClients').textContent = uniqueClients.size;
+            document.getElementById('metricAvgProjectValue').textContent = formatCurrency(avgProjectValue);
+            document.getElementById('metricRevenuePerClient').textContent = formatCurrency(revenuePerClient);
+
+            // Update Top Clients List
+            const clientTotals = {};
+            monthlyData.clients.forEach(client => {
+                const totalRev = client.revenue.reduce((a, b) => a + b, 0);
+                clientTotals[client.name] = totalRev;
+            });
+
+            const topClients = Object.entries(clientTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const clientsListEl = document.getElementById('topClientsList');
+            if (topClients.length === 0) {
+                clientsListEl.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">No clients data</div>';
+            } else {
+                clientsListEl.innerHTML = topClients.map(([name, revenue]) => `
+                    <div class="client-item">
+                        <span class="client-name">${name}</span>
+                        <span class="client-revenue">${formatCurrency(revenue)}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Update Monthly Breakdown
+            const breakdownEl = document.getElementById('monthlyBreakdown');
+            if (monthlyData.revenue.every(v => v === 0)) {
+                breakdownEl.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">No data available</div>';
+            } else {
+                breakdownEl.innerHTML = months.map((month, idx) => `
+                    <div class="month-item">
+                        <span class="month-name">${month}</span>
+                        <div class="month-values">
+                            <div class="month-value">
+                                <div class="month-value-label">Revenue</div>
+                                <div class="month-value-amount" style="color: #059669;">${formatCurrency(monthlyData.revenue[idx])}</div>
+                            </div>
+                            <div class="month-value">
+                                <div class="month-value-label">Costs</div>
+                                <div class="month-value-amount" style="color: #dc3545;">${formatCurrency(monthlyData.costs[idx])}</div>
+                            </div>
+                            <div class="month-value">
+                                <div class="month-value-label">Gross Margin</div>
+                                <div class="month-value-amount" style="color: #3b82f6;">${formatCurrency(monthlyData.margin[idx])}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateDashboardChart() {
+            const ctx = document.getElementById('dashboardMonthlyChart');
+            if (!ctx) return;
+
+            const monthlyData = calculateMonthlyTotals();
+
+            // Destroy existing chart if it exists
+            if (dashboardChart) {
+                dashboardChart.destroy();
+            }
+
+            dashboardChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                            {
+                                label: 'Revenue',
+                                data: monthlyData.revenue,
+                                backgroundColor: '#059669',
+                                borderColor: '#047857',
+                                borderWidth: 2,
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Costs',
+                                data: monthlyData.costs,
+                                backgroundColor: '#dc2626',
+                                borderColor: '#b91c1c',
+                                borderWidth: 2,
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Gross Margin',
+                                data: monthlyData.margin,
+                                backgroundColor: '#3b82f6',
+                                borderColor: '#2563eb',
+                                borderWidth: 2,
+                                borderRadius: 4
+                            }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 10,
+                                font: {
+                                    size: 11,
+                                    weight: '500'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 10,
+                            titleFont: {
+                                size: 12,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 11
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10,
+                                    weight: '500'
+                                },
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 9
+                                },
+                                color: '#666',
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function exportToExcel() {
+            const year = document.getElementById('year').value;
+            const area = document.getElementById('area').value;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            // Check if ExcelJS is available
+            if (typeof ExcelJS === 'undefined') {
+                // Fallback to XLSX if ExcelJS not loaded
+                showAlert('ExcelJS library not loaded. Using basic export.', 'error');
+                return;
+            }
+
+            const workbook = new ExcelJS.Workbook();
+            
+            // Calculate totals for dashboard
+            let totalRevenue = 0;
+            let totalCosts = 0;
+            projects.forEach(project => {
+                totalRevenue += project.revenue;
+                project.costs.forEach(cost => {
+                    totalCosts += project.revenue * cost.pct;
+                });
+            });
+            const totalMargin = totalRevenue - totalCosts;
+            const marginPct = totalRevenue > 0 ? Math.round((totalMargin / totalRevenue) * 100) : 0;
+
+            // Define styles
+            const headerStyle = {
+                font: { bold: true, size: 16, color: { argb: 'FFFFFFFF' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFC41E3A' } },
+                alignment: { horizontal: 'center', vertical: 'middle' }
+            };
+
+            const subHeaderStyle = {
+                font: { bold: true, size: 12, color: { argb: 'FFFFFFFF' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFC41E3A' } },
+                alignment: { horizontal: 'left', vertical: 'middle' }
+            };
+
+            const sectionHeaderStyle = {
+                font: { bold: true, size: 11, color: { argb: 'FFC41E3A' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } },
+                alignment: { horizontal: 'left', vertical: 'middle' }
+            };
+
+            const kpiStyle = {
+                font: { bold: true, size: 11 },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F9FA' } },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                    bottom: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                    left: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                    right: { style: 'thin', color: { argb: 'FFDEE2E6' } }
+                }
+            };
+
+            const tableHeaderStyle = {
+                font: { bold: true, size: 10, color: { argb: 'FFFFFFFF' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFA01A2F' } },
+                alignment: { horizontal: 'center', vertical: 'middle' },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFC41E3A' } },
+                    bottom: { style: 'thin', color: { argb: 'FFC41E3A' } },
+                    left: { style: 'thin', color: { argb: 'FFC41E3A' } },
+                    right: { style: 'thin', color: { argb: 'FFC41E3A' } }
+                }
+            };
+
+            const projectHeaderStyle = {
+                font: { bold: true, size: 10, color: { argb: 'FFC41E3A' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF404040' } },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    bottom: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    left: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    right: { style: 'thin', color: { argb: 'FFA01A2F' } }
+                }
+            };
+
+            const totalRowStyle = {
+                font: { bold: true, size: 10, color: { argb: 'FFC41E3A' } },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF404040' } },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    bottom: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    left: { style: 'thin', color: { argb: 'FFA01A2F' } },
+                    right: { style: 'thin', color: { argb: 'FFA01A2F' } }
+                }
+            };
+
+            // Dashboard Sheet
+            const dashboardSheet = workbook.addWorksheet('Dashboard');
+            dashboardSheet.getColumn(1).width = 25;
+            dashboardSheet.getColumn(2).width = 20;
+            dashboardSheet.getColumn(3).width = 20;
+
+            let row = 1;
+            dashboardSheet.getCell(row, 1).value = 'PAC Edge Forecast 2026 - Dashboard';
+            dashboardSheet.getCell(row, 1).font = { bold: true, size: 18, color: { argb: 'FFC41E3A' } };
+            dashboardSheet.mergeCells(row, 1, row, 3);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = `Year: ${year} | Area: ${area}`;
+            dashboardSheet.getCell(row, 1).font = { size: 11 };
+            dashboardSheet.mergeCells(row, 1, row, 3);
+            row += 2;
+
+            dashboardSheet.getCell(row, 1).value = 'KEY PERFORMANCE INDICATORS';
+            dashboardSheet.getCell(row, 1).style = sectionHeaderStyle;
+            dashboardSheet.mergeCells(row, 1, row, 3);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Total Revenue';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(totalRevenue);
+            dashboardSheet.getCell(row, 3).value = 'Annual Forecast';
+            [1, 2, 3].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Total Costs';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(totalCosts);
+            dashboardSheet.getCell(row, 3).value = 'Direct Costs';
+            [1, 2, 3].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Gross Margin';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(totalMargin);
+            dashboardSheet.getCell(row, 3).value = `${marginPct}%`;
+            [1, 2, 3].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row += 2;
+
+            dashboardSheet.getCell(row, 1).value = 'FINANCIAL RATIOS';
+            dashboardSheet.getCell(row, 1).style = sectionHeaderStyle;
+            dashboardSheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Gross Margin %';
+            dashboardSheet.getCell(row, 2).value = `${marginPct}%`;
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Cost Ratio';
+            dashboardSheet.getCell(row, 2).value = totalRevenue > 0 ? `${Math.round((totalCosts / totalRevenue) * 100)}%` : '0%';
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            // Calculate Annual COE Budget for Excel export
+            let businessUnitDirectBudget = 0;
+            projects.forEach(project => {
+                project.costs.forEach(cost => {
+                    if (cost.type === 'Business Unit Direct OH') {
+                        businessUnitDirectBudget += project.revenue * cost.pct;
+                    }
+                });
+            });
+            
+            dashboardSheet.getCell(row, 1).value = 'Annual COE Budget (COE Overhead)';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(businessUnitDirectBudget);
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Avg Monthly Revenue';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(Math.round(totalRevenue / 12));
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row += 2;
+
+            dashboardSheet.getCell(row, 1).value = 'PROJECT SUMMARY';
+            dashboardSheet.getCell(row, 1).style = sectionHeaderStyle;
+            dashboardSheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            const uniqueClients = new Set(projects.map(p => p.originalName || p.name.split(' - ')[0] || p.name));
+            dashboardSheet.getCell(row, 1).value = 'Total Clients';
+            dashboardSheet.getCell(row, 2).value = uniqueClients.size;
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Active Clients';
+            dashboardSheet.getCell(row, 2).value = uniqueClients.size;
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Avg Project Value';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(projects.length > 0 ? Math.round(totalRevenue / projects.length) : 0);
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Revenue per Client';
+            dashboardSheet.getCell(row, 2).value = formatCurrency(uniqueClients.size > 0 ? Math.round(totalRevenue / uniqueClients.size) : 0);
+            [1, 2].forEach(col => dashboardSheet.getCell(row, col).style = kpiStyle);
+            row += 2;
+
+            dashboardSheet.getCell(row, 1).value = 'MONTHLY BREAKDOWN';
+            dashboardSheet.getCell(row, 1).style = sectionHeaderStyle;
+            dashboardSheet.mergeCells(row, 1, row, 4);
+            row++;
+
+            dashboardSheet.getCell(row, 1).value = 'Month';
+            dashboardSheet.getCell(row, 2).value = 'Revenue';
+            dashboardSheet.getCell(row, 3).value = 'Costs';
+            dashboardSheet.getCell(row, 4).value = 'Margin';
+            [1, 2, 3, 4].forEach(col => dashboardSheet.getCell(row, col).style = tableHeaderStyle);
+            row++;
+
+            const monthlyData = calculateMonthlyTotals();
+            months.forEach((month, idx) => {
+                dashboardSheet.getCell(row, 1).value = month;
+                dashboardSheet.getCell(row, 2).value = formatCurrency(monthlyData.revenue[idx]);
+                dashboardSheet.getCell(row, 3).value = formatCurrency(monthlyData.costs[idx]);
+                dashboardSheet.getCell(row, 4).value = formatCurrency(monthlyData.margin[idx]);
+                [1, 2, 3, 4].forEach(col => {
+                    dashboardSheet.getCell(row, col).style = {
+                        border: {
+                            top: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            bottom: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            left: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            right: { style: 'thin', color: { argb: 'FFDEE2E6' } }
+                        },
+                        alignment: { horizontal: col === 1 ? 'left' : 'right', vertical: 'middle' }
+                    };
+                });
+                row++;
+            });
+
+            // Project Detail Sheet
+            const detailSheet = workbook.addWorksheet('Project Detail');
+            detailSheet.getColumn(1).width = 30;
+            detailSheet.getColumn(2).width = 15;
+            detailSheet.getColumn(3).width = 12;
+            detailSheet.getColumn(4).width = 25;
+            detailSheet.getColumn(5).width = 8;
+            for (let i = 6; i <= 17; i++) detailSheet.getColumn(i).width = 12;
+            detailSheet.getColumn(18).width = 15;
+
+            row = 1;
+            detailSheet.getCell(row, 1).value = 'PAC Edge Forecast 2026 - Project Details';
+            detailSheet.getCell(row, 1).font = { bold: true, size: 18, color: { argb: 'FFC41E3A' } };
+            detailSheet.mergeCells(row, 1, row, 18);
+            row++;
+
+            detailSheet.getCell(row, 1).value = `Year: ${year} | Area: ${area}`;
+            detailSheet.getCell(row, 1).font = { size: 11 };
+            detailSheet.mergeCells(row, 1, row, 18);
+            row += 2;
+
+            // Header row
+            const headers = ['Project', 'Area', 'Start Month', 'Cost Type', '%', ...months, 'Total', 'Actions'];
+            headers.forEach((header, idx) => {
+                detailSheet.getCell(row, idx + 1).value = header;
+                detailSheet.getCell(row, idx + 1).style = tableHeaderStyle;
+            });
+            row++;
+
+            projects.forEach((project, pIdx) => {
+                const startMonth = project.startMonth !== undefined ? project.startMonth : 0;
+                const startMonthName = monthsFull[startMonth];
+                
+                // Project header row
+                detailSheet.getCell(row, 1).value = project.name;
+                detailSheet.getCell(row, 2).value = project.area || '';
+                detailSheet.getCell(row, 3).value = startMonthName;
+                detailSheet.getCell(row, 18).value = formatCurrency(project.revenue);
+                [1, 2, 3, 18].forEach(col => detailSheet.getCell(row, col).style = projectHeaderStyle);
+                for (let col = 4; col <= 17; col++) {
+                    detailSheet.getCell(row, col).style = projectHeaderStyle;
+                }
+                row++;
+
+                // Cost rows
+                project.costs.forEach(cost => {
+                    const costTotal = project.revenue * cost.pct;
+                    const monthsRemaining = 12 - startMonth;
+                    const monthlyAmount = costTotal / monthsRemaining;
+                    
+                    detailSheet.getCell(row, 4).value = cost.type;
+                    detailSheet.getCell(row, 5).value = Math.round(cost.pct * 100) + '%';
+                    detailSheet.getCell(row, 18).value = formatCurrency(costTotal);
+                    
+                    for (let m = 0; m < 12; m++) {
+                        const col = 6 + m;
+                        if (m < startMonth) {
+                            detailSheet.getCell(row, col).value = '-';
+                            detailSheet.getCell(row, col).font = { color: { argb: 'FF999999' } };
+                        } else {
+                            detailSheet.getCell(row, col).value = formatCurrency(monthlyAmount);
+                        }
+                    }
+                    
+                    // Style all cells in row
+                    for (let col = 1; col <= 18; col++) {
+                        detailSheet.getCell(row, col).style = {
+                            border: {
+                                top: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                                bottom: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                                left: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                                right: { style: 'thin', color: { argb: 'FFDEE2E6' } }
+                            },
+                            alignment: { 
+                                horizontal: (col >= 6 && col <= 17) || col === 18 ? 'right' : 'left', 
+                                vertical: 'middle' 
+                            }
+                        };
+                    }
+                    row++;
+                });
+
+                // Revenue row
+                const monthsRemaining = 12 - startMonth;
+                const monthlyRev = project.revenue / monthsRemaining;
+                
+                detailSheet.getCell(row, 4).value = 'Total Revenue';
+                detailSheet.getCell(row, 5).value = '100%';
+                detailSheet.getCell(row, 18).value = formatCurrency(project.revenue);
+                
+                for (let m = 0; m < 12; m++) {
+                    const col = 6 + m;
+                    if (m < startMonth) {
+                        detailSheet.getCell(row, col).value = '-';
+                        detailSheet.getCell(row, col).font = { color: { argb: 'FF999999' } };
+                    } else {
+                        detailSheet.getCell(row, col).value = formatCurrency(monthlyRev);
+                    }
+                }
+                
+                // Style total row
+                for (let col = 1; col <= 18; col++) {
+                    detailSheet.getCell(row, col).style = totalRowStyle;
+                    detailSheet.getCell(row, col).alignment = { 
+                        horizontal: (col >= 6 && col <= 17) || col === 18 ? 'right' : 'left', 
+                        vertical: 'middle' 
+                    };
+                }
+                row++;
+
+                // Empty row
+                row++;
+            });
+
+            // Summary Sheet
+            const summarySheet = workbook.addWorksheet('Summary');
+            summarySheet.getColumn(1).width = 30;
+            summarySheet.getColumn(2).width = 20;
+
+            row = 1;
+            summarySheet.getCell(row, 1).value = 'PAC Edge Forecast 2026 - Summary';
+            summarySheet.getCell(row, 1).font = { bold: true, size: 18, color: { argb: 'FFC41E3A' } };
+            summarySheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            summarySheet.getCell(row, 1).value = `Forecast Summary - ${year}`;
+            summarySheet.getCell(row, 1).font = { bold: true, size: 14 };
+            summarySheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            summarySheet.getCell(row, 1).value = `Area of Responsibility: ${area}`;
+            summarySheet.getCell(row, 1).font = { size: 11 };
+            summarySheet.mergeCells(row, 1, row, 2);
+            row += 2;
+
+            summarySheet.getCell(row, 1).value = 'FINANCIAL OVERVIEW';
+            summarySheet.getCell(row, 1).style = sectionHeaderStyle;
+            summarySheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            const financialData = [
+                ['Total Turnover', formatCurrency(totalRevenue)],
+                ['Total Direct Costs', formatCurrency(totalCosts)],
+                ['Gross Margin', formatCurrency(totalMargin)],
+                ['Gross Margin %', `${marginPct}%`],
+                ['Total Overheads', formatCurrency(0)],
+                ['Operating Profit/(Loss)', formatCurrency(totalMargin)],
+                ['Operating Profit %', `${marginPct}%`]
+            ];
+
+            financialData.forEach(([label, value]) => {
+                summarySheet.getCell(row, 1).value = label;
+                summarySheet.getCell(row, 2).value = value;
+                [1, 2].forEach(col => summarySheet.getCell(row, col).style = kpiStyle);
+                row++;
+            });
+
+            row += 2;
+            summarySheet.getCell(row, 1).value = 'TOP CLIENTS BY REVENUE';
+            summarySheet.getCell(row, 1).style = sectionHeaderStyle;
+            summarySheet.mergeCells(row, 1, row, 2);
+            row++;
+
+            summarySheet.getCell(row, 1).value = 'Client Name';
+            summarySheet.getCell(row, 2).value = 'Total Revenue';
+            [1, 2].forEach(col => summarySheet.getCell(row, col).style = tableHeaderStyle);
+            row++;
+
+            const clientTotals = {};
+            monthlyData.clients.forEach(client => {
+                const totalRev = client.revenue.reduce((a, b) => a + b, 0);
+                clientTotals[client.name] = totalRev;
+            });
+
+            const topClients = Object.entries(clientTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            topClients.forEach(([name, revenue]) => {
+                summarySheet.getCell(row, 1).value = name;
+                summarySheet.getCell(row, 2).value = formatCurrency(revenue);
+                [1, 2].forEach(col => {
+                    summarySheet.getCell(row, col).style = {
+                        border: {
+                            top: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            bottom: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            left: { style: 'thin', color: { argb: 'FFDEE2E6' } },
+                            right: { style: 'thin', color: { argb: 'FFDEE2E6' } }
+                        },
+                        alignment: { horizontal: col === 1 ? 'left' : 'right', vertical: 'middle' }
+                    };
+                });
+                row++;
+            });
+
+            // Save file
+            const buffer = await workbook.xlsx.writeBuffer();
+            const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PAC_Edge_Forecast_2026_${year}.xlsx`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showAlert('Excel file exported successfully with formatting!', 'success');
+        }
+
+        function saveData() {
+            // Save to SQLite database first
+            if (db) {
+                try {
+                    // Save settings
+                    const year = document.getElementById('year').value;
+                    const area = document.getElementById('area').value;
+                    
+                    db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['year', year]);
+                    db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['area', area]);
+                    saveDatabaseToStorage();
+                } catch (error) {
+                    console.error('Error saving to database:', error);
+                }
+            }
+            
+            // Also export as JSON for compatibility
+            syncProjectsFromDB(); // Ensure projects array is synced
+            const data = {
+                year: document.getElementById('year').value,
+                area: document.getElementById('area').value,
+                projects: projects
+            };
+
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PAC_Edge_Forecast_2026_${data.year}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showAlert('Data saved successfully!', 'success');
+        }
+
+        async function exportStandaloneHTML() {
+            const year = document.getElementById('year').value;
+            const area = document.getElementById('area').value;
+            const data = {
+                year: year,
+                area: area,
+                projects: projects
+            };
+
+            try {
+                let htmlContent = '';
+                
+                // Check if we can fetch (works with http/https, not file://)
+                if (window.location.protocol === 'file:') {
+                    // For file:// protocol, construct HTML from DOM
+                    htmlContent = '<!DOCTYPE html>\n<html lang="en">\n<head>\n';
+                    
+                    // Add meta tags
+                    htmlContent += '    <meta charset="UTF-8">\n';
+                    htmlContent += '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n';
+                    htmlContent += '    <title>PAC Edge Forecast 2026</title>\n';
+                    
+                    // Add external scripts
+                    htmlContent += '    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>\n';
+                    htmlContent += '    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"><\/script>\n';
+                    htmlContent += '    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"><\/script>\n';
+                    htmlContent += '    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"><\/script>\n';
+                    
+                    // Add styles
+                    const styleTag = document.querySelector('style');
+                    if (styleTag) {
+                        htmlContent += '    <style>\n' + styleTag.innerHTML + '\n    <\/style>\n';
+                    }
+                    
+                    htmlContent += '<\/head>\n<body>\n';
+                    
+                    // Add body content
+                    const container = document.querySelector('.container');
+                    if (container) {
+                        htmlContent += container.outerHTML + '\n';
+                    }
+                    
+                    // Add hidden file inputs
+                    htmlContent += '    <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileLoad(event)">\n';
+                    htmlContent += '    <input type="file" id="excelInput" accept=".xlsx,.xls" style="display: none;" onchange="handleExcelImport(event)">\n';
+                    
+                    // Get script content
+                    const scripts = document.querySelectorAll('script');
+                    htmlContent += '\n    <script>\n';
+                    scripts.forEach(script => {
+                        if (!script.src) {
+                            htmlContent += script.innerHTML + '\n';
+                        }
+                    });
+                    htmlContent += '    <\/script>\n';
+                    
+                    htmlContent += '<\/body>\n<\/html>';
+                } else {
+                    // Try to fetch the original HTML file (works with http/https)
+                    try {
+                        const response = await fetch(window.location.href);
+                        htmlContent = await response.text();
+                        
+                        if (!htmlContent || !htmlContent.trim().startsWith('<!DOCTYPE')) {
+                            throw new Error('Invalid HTML content');
+                        }
+                    } catch (fetchError) {
+                        // Fallback to DOM method
+                        throw new Error('Fetch failed, using DOM method');
+                    }
+                }
+
+                // Inject embedded data script right after projects initialization
+                // Escape the JSON data properly to avoid syntax errors
+                const embeddedDataJson = JSON.stringify(data, null, 8)
+                    .replace(/\\/g, '\\\\')  // Escape backslashes first
+                    .replace(/'/g, "\\'")   // Escape single quotes
+                    .replace(/</g, '\\u003c')  // Escape <
+                    .replace(/>/g, '\\u003e'); // Escape >
+                // Build the script with actual newlines (not escaped)
+                const dataScript = '\n        // Embedded data - auto-loaded on page open\n        const embeddedData = ' + embeddedDataJson + ';\n        \n        // Auto-load embedded data when page loads\n        document.addEventListener(\'DOMContentLoaded\', function() {\n            if (embeddedData) {\n                document.getElementById(\'year\').value = embeddedData.year || 2026;\n                document.getElementById(\'area\').value = embeddedData.area || \'\';\n                \n                if (embeddedData.projects && embeddedData.projects.length > 0) {\n                    projects = embeddedData.projects;\n                    renderProjects();\n                    updateSummary();\n                    updateDashboard();\n                    setTimeout(function() {\n                        updateChart();\n                        updateDashboardChart();\n                    }, 500);\n                    showAlert(\'Data loaded from embedded file\', \'success\');\n                }\n            }\n        });';
+
+                // Find where projects is initialized and inject the data loading script
+                const projectsInitPattern = /(let projects = \[\];)/;
+                if (projectsInitPattern.test(htmlContent)) {
+                    htmlContent = htmlContent.replace(
+                        projectsInitPattern,
+                        function(match) {
+                            return match + dataScript;
+                        }
+                    );
+                } else {
+                    // Alternative: inject before the first DOMContentLoaded
+                    const domContentLoadedPattern = /(document\.addEventListener\('DOMContentLoaded')/;
+                    if (domContentLoadedPattern.test(htmlContent)) {
+                        htmlContent = htmlContent.replace(
+                            domContentLoadedPattern,
+                            function(match) {
+                                return dataScript + '\n        ' + match;
+                            }
+                        );
+                    } else {
+                        // Last resort: inject before closing script tag
+                        // Split by script closing tags and inject before the last one
+                        const scriptCloseTag = '<' + '/' + 'script' + '>';
+                        const parts = htmlContent.split(scriptCloseTag);
+                        if (parts.length > 1) {
+                            const lastPart = parts.pop();
+                            htmlContent = parts.join(scriptCloseTag) + dataScript + '\n    ' + scriptCloseTag + lastPart;
+                        }
+                    }
+                }
+
+                // Create and download the HTML file
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'PAC_Edge_Forecast_2026_' + year + '_Standalone.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showAlert('Standalone HTML file exported successfully! It contains all your data and can be opened on any computer.', 'success');
+            } catch (error) {
+                console.error('Error exporting HTML:', error);
+                showAlert('Error exporting HTML. Please try again.', 'error');
+            }
+        }
+
+        function loadData() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileLoad(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    document.getElementById('year').value = data.year || 2026;
+                    document.getElementById('area').value = data.area || '';
+
+                    // Load projects into SQLite database
+                    if (data.projects && db) {
+                        try {
+                            // Clear existing data
+                            db.run('DELETE FROM projects');
+                            db.run('DELETE FROM costs');
+                            db.run('DELETE FROM monthly_values');
+                            
+                            // Insert projects
+                            data.projects.forEach(project => {
+                                db.run('INSERT INTO projects (name, originalName, revenue, startMonth, costCodes, regions, area) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                                    [project.name || '', project.originalName || project.name || '', project.revenue || 0, project.startMonth || 0, project.costCodes || '', project.regions || '', project.area || '']);
+                                
+                                const projectId = db.exec('SELECT last_insert_rowid() as id');
+                                const id = projectId[0].values[0][0];
+                                
+                                // Insert costs
+                                if (project.costs && Array.isArray(project.costs)) {
+                                    project.costs.forEach(cost => {
+                                        db.run('INSERT INTO costs (project_id, type, pct) VALUES (?, ?, ?)',
+                                            [id, cost.type || '', cost.pct || 0]);
+                                    });
+                                }
+                            });
+                            
+                            // Save settings
+                            db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['year', data.year || 2026]);
+                            db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['area', data.area || '']);
+                            
+                            saveDatabaseToStorage();
+                        } catch (error) {
+                            console.error('Error loading into database:', error);
+                        }
+                    }
+                    
+                    // Sync projects array from database
+                    syncProjectsFromDB();
+                    
+                    renderProjects();
+                    updateSummary();
+                    updateDashboard();
+
+                    showAlert('Data loaded successfully!', 'success');
+                } catch (error) {
+                    showAlert('Error loading file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                // Clear SQLite database
+                if (db) {
+                    try {
+                        db.run('DELETE FROM projects');
+                        db.run('DELETE FROM costs');
+                        db.run('DELETE FROM monthly_values');
+                        db.run('DELETE FROM settings');
+                        saveDatabaseToStorage();
+                    } catch (error) {
+                        console.error('Error clearing database:', error);
+                    }
+                }
+                
+                // Clear projects array
+                projects = [];
+                renderProjects();
+                updateSummary();
+                updateDashboard();
+                showAlert('All data cleared', 'success');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+
+        function importFromExcel() {
+            document.getElementById('excelInput').click();
+        }
+
+        function handleExcelImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Check if Turnover Analysis sheet exists
+                    if (!workbook.SheetNames.includes('Turnover Analysis')) {
+                        showAlert('Turnover Analysis sheet not found in Excel file', 'error');
+                        return;
+                    }
+
+                    // Process Turnover Analysis sheet
+                    processTurnoverAnalysis(workbook);
+                    
+                    showAlert('Excel data imported successfully! Projects populated from Turnover Analysis.', 'success');
+                } catch (error) {
+                    showAlert('Error importing Excel: ' + error.message, 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processTurnoverAnalysis(workbook) {
+            const sheet = workbook.Sheets['Turnover Analysis'];
+            const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
+            
+            // Find header row (row with "Turnover" and "Cost Code")
+            let headerRow = -1;
+            for (let i = 0; i < Math.min(10, jsonData.length); i++) {
+                const row = jsonData[i];
+                const rowStr = row.map(c => String(c || '').toLowerCase()).join(' ');
+                if (rowStr.includes('turnover') && rowStr.includes('cost code')) {
+                    headerRow = i;
+                    break;
+                }
+            }
+
+            if (headerRow === -1) {
+                showAlert('Could not find header row in Turnover Analysis sheet', 'error');
+                return;
+            }
+
+            // Parse header row to find column indices
+            const headerRowData = jsonData[headerRow];
+            const columnMap = {};
+            headerRowData.forEach((col, idx) => {
+                const colStr = String(col || '').toLowerCase().trim();
+                if (colStr.includes('company') || colStr.includes('client') || colStr.includes('customer')) {
+                    columnMap.company = idx;
+                } else if (colStr.includes('cost code') || colStr.includes('project no')) {
+                    columnMap.costCode = idx;
+                } else if (colStr.includes('region') || colStr.includes('location') || colStr.includes('country')) {
+                    columnMap.region = idx;
+                } else if (colStr.includes('pct') || colStr.includes('percent') || colStr.includes('%')) {
+                    columnMap.pct = idx;
+                } else if (colStr.includes('total') && !colStr.includes('turnover')) {
+                    columnMap.total = idx;
+                }
+            });
+
+            // Default column positions if not found (fallback to original logic)
+            const companyIdx = columnMap.company !== undefined ? columnMap.company : 1;
+            const costCodeIdx = columnMap.costCode !== undefined ? columnMap.costCode : 2;
+            const regionIdx = columnMap.region !== undefined ? columnMap.region : 3;
+            const pctIdx = columnMap.pct !== undefined ? columnMap.pct : 4;
+            const totalIdx = columnMap.total !== undefined ? columnMap.total : 5;
+
+            // Extract year from sheet name or use current year
+            const year = document.getElementById('year').value || new Date().getFullYear();
+
+            // Process data rows (skip header row + 1 empty row)
+            const dataStartRow = headerRow + 2;
+            const projectsData = [];
+            const monthlySales = Array(12).fill(0);
+
+            for (let i = dataStartRow; i < jsonData.length; i++) {
+                const row = jsonData[i];
+                if (!row || row.length < 6) continue;
+
+                const company = String(row[companyIdx] || '').trim();
+                const costCode = String(row[costCodeIdx] || '').trim();
+                const region = String(row[regionIdx] || '').trim();
+                // Area should be copied from Cost Code / Project No. column
+                const area = costCode || '';
+                const pct = parseFloat(row[pctIdx]) || 0;
+                const total = parseFloat(row[totalIdx]) || 0;
+
+                // Skip empty rows and totals
+                if (!company || company.toLowerCase().includes('total') || 
+                    company.toLowerCase() === 'turnover' || isNaN(total) || total === 0) {
+                    continue;
+                }
+
+                // Create unique project key: company + region (or company + costCode + region if region is empty)
+                const projectKey = region ? `${company} - ${region}` : (costCode ? `${company} - ${costCode}` : company);
+                
+                // Extract monthly values for this project (start from after total column)
+                const monthly = Array(12).fill(0);
+                const firstMonthIdx = Math.max(totalIdx, pctIdx) + 1;
+                for (let m = 0; m < 12; m++) {
+                    const monthIdx = firstMonthIdx + m;
+                    if (row[monthIdx] !== null && row[monthIdx] !== undefined && !isNaN(row[monthIdx])) {
+                        const monthVal = parseFloat(row[monthIdx]) || 0;
+                        monthly[m] = monthVal;
+                        monthlySales[m] += monthVal;
+                    }
+                }
+
+                // Detect start month from monthly data
+                let startMonth = 0;
+                for (let m = 0; m < 12; m++) {
+                    if (monthly[m] > 0) {
+                        startMonth = m;
+                        break;
+                    }
+                }
+
+                // Add as separate project (don't consolidate)
+                projectsData.push({
+                    name: projectKey,
+                    originalName: company,
+                    revenue: total,
+                    startMonth: startMonth,
+                    costCodes: costCode || '',
+                    regions: region || '',
+                    area: area || '',
+                    monthly: monthly,
+                    costs: [
+                        { type: 'PAC Direct Cost', pct: 0.63 },
+                        { type: 'Sub-Contractor Costs', pct: 0.0 },
+                        { type: 'Materials', pct: 0.0 },
+                        { type: 'Expenses', pct: 0.06 },
+                        { type: 'Business Unit Direct OH', pct: 0.07 }
+                    ]
+                });
+            }
+
+            // Clear existing projects from database
+            if (db) {
+                try {
+                    db.run('DELETE FROM projects');
+                    db.run('DELETE FROM costs');
+                    db.run('DELETE FROM monthly_values');
+                } catch (error) {
+                    console.error('Error clearing database:', error);
+                }
+            }
+            
+            // Add projects to database
+            if (db) {
+                try {
+                    projectsData.forEach(project => {
+                        db.run('INSERT INTO projects (name, originalName, revenue, startMonth, costCodes, regions, area) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                            [project.name, project.originalName, project.revenue, project.startMonth, project.costCodes || '', project.regions || '', project.area || '']);
+                        
+                        const projectId = db.exec('SELECT last_insert_rowid() as id');
+                        const id = projectId[0].values[0][0];
+                        
+                        // Insert costs
+                        project.costs.forEach(cost => {
+                            db.run('INSERT INTO costs (project_id, type, pct) VALUES (?, ?, ?)',
+                                [id, cost.type, cost.pct]);
+                        });
+                    });
+                    saveDatabaseToStorage();
+                } catch (error) {
+                    console.error('Error adding projects to database:', error);
+                }
+            }
+            
+            // Clear existing projects array and sync from database
+            projects = [];
+            syncProjectsFromDB();
+
+            // Render projects
+            renderProjects();
+
+            // Update summary and dashboard (which will also update charts)
+            updateSummary();
+            updateDashboard();
+        }
+
+
+        function renderProjects() {
+            const tbody = document.getElementById('projectTableBody');
+            tbody.innerHTML = '';
+
+            projects.forEach((project, pIdx) => {
+                const startMonth = project.startMonth !== undefined ? project.startMonth : 0;
+                const monthsRemaining = 12 - startMonth;
+                
+                // Project header row with start month selector
+                const headerRow = document.createElement('tr');
+                headerRow.className = 'category-row';
+                // Use the name directly (already includes region/costCode if applicable)
+                const projectInfo = project.name;
+                const areaInfo = project.area || '';
+                headerRow.innerHTML = `
+                    <td><strong>${projectInfo}</strong></td>
+                    <td><strong>${areaInfo}</strong></td>
+                    <td>
+                        <select class="start-month-select" data-project="${pIdx}" 
+                                style="padding: 5px; border: 1px solid #dee2e6; border-radius: 4px; font-size: 12px; width: 100px;"
+                                onchange="updateProjectStartMonth(${pIdx}, this.value)">
+                            <option value="0" ${startMonth === 0 ? 'selected' : ''}>January</option>
+                            <option value="1" ${startMonth === 1 ? 'selected' : ''}>February</option>
+                            <option value="2" ${startMonth === 2 ? 'selected' : ''}>March</option>
+                            <option value="3" ${startMonth === 3 ? 'selected' : ''}>April</option>
+                            <option value="4" ${startMonth === 4 ? 'selected' : ''}>May</option>
+                            <option value="5" ${startMonth === 5 ? 'selected' : ''}>June</option>
+                            <option value="6" ${startMonth === 6 ? 'selected' : ''}>July</option>
+                            <option value="7" ${startMonth === 7 ? 'selected' : ''}>August</option>
+                            <option value="8" ${startMonth === 8 ? 'selected' : ''}>September</option>
+                            <option value="9" ${startMonth === 9 ? 'selected' : ''}>October</option>
+                            <option value="10" ${startMonth === 10 ? 'selected' : ''}>November</option>
+                            <option value="11" ${startMonth === 11 ? 'selected' : ''}>December</option>
+                        </select>
+                    </td>
+                    <td colspan="14"></td>
+                    <td><button class="btn btn-danger" onclick="deleteProject(${pIdx})" style="padding: 5px 10px; font-size: 12px;">Delete</button></td>
+                `;
+                tbody.appendChild(headerRow);
+
+                // Cost rows
+                project.costs.forEach((cost, cIdx) => {
+                    const costPct = (cost.pct !== undefined && cost.pct !== null && !isNaN(cost.pct)) ? cost.pct : 0;
+                    const costTotal = project.revenue * costPct;
+                    // Calculate monthly values - always divide evenly from start month
+                    const monthlyValues = Array(12).fill(0);
+                    const monthlyAmount = costTotal / monthsRemaining;
+                    for (let m = startMonth; m < 12; m++) {
+                        monthlyValues[m] = monthlyAmount;
+                    }
+                    
+                    const pctValue = Math.round(costPct * 100);
+                    // Ensure pctValue is a valid number and convert to string for HTML attribute
+                    let safePctValue = (isNaN(pctValue) || pctValue < 0) ? 0 : (pctValue > 100 ? 100 : pctValue);
+                    safePctValue = String(safePctValue);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>${cost.type}</td>
+                        <td>
+                            <input type="number" class="cost-pct-input" 
+                                data-project="${pIdx}" data-cost="${cIdx}" 
+                                value="${safePctValue}" step="1" min="0" max="100"
+                                style="width: 70px; padding: 5px; border: 1px solid #dee2e6; border-radius: 4px;"
+                                onchange="updateCostPercentage(${pIdx}, ${cIdx}, this.value)">
+                        </td>
+                        ${monthlyValues.map((val, i) => `
+                            <td style="text-align: right; padding: 8px; ${i < startMonth ? 'color: #999;' : 'font-weight: 500;'}">
+                                ${i < startMonth ? '-' : formatCurrency(val)}
+                            </td>
+                        `).join('')}
+                        <td style="text-align: right; font-weight: 600;">${formatCurrency(costTotal)}</td>
+                        <td></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                // Revenue row - always divide evenly from start month
+                const monthlyRev = Array(12).fill(0);
+                const monthlyAmount = project.revenue / monthsRemaining;
+                for (let m = startMonth; m < 12; m++) {
+                    monthlyRev[m] = monthlyAmount;
+                }
+                
+                const revenueRow = document.createElement('tr');
+                revenueRow.className = 'total-row';
+                revenueRow.innerHTML = `
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td><strong>Total Revenue</strong></td>
+                    <td style="text-align: center; font-weight: 600;">100%</td>
+                    ${monthlyRev.map((val, i) => `
+                        <td style="text-align: right; padding: 8px; font-weight: 600; ${i < startMonth ? 'color: #999;' : ''}">
+                            ${i < startMonth ? '-' : formatCurrency(val)}
+                        </td>
+                    `).join('')}
+                    <td style="text-align: right; font-weight: 600;">${formatCurrency(project.revenue)}</td>
+                    <td></td>
+                `;
+                tbody.appendChild(revenueRow);
+
+                // Empty row
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = '<td colspan="19"></td>';
+                tbody.appendChild(emptyRow);
+            });
+        }
+
+        function updateProjectStartMonth(projectIdx, newStartMonth) {
+            const project = projects[projectIdx];
+            const oldStartMonth = project.startMonth !== undefined ? project.startMonth : 0;
+            newStartMonth = parseInt(newStartMonth);
+            
+            if (oldStartMonth === newStartMonth) return;
+            
+            project.startMonth = newStartMonth;
+            
+            // Update in SQLite database
+            if (db && project.id) {
+                try {
+                    db.run('UPDATE projects SET startMonth = ? WHERE id = ?', [newStartMonth, project.id]);
+                    saveDatabaseToStorage();
+                } catch (error) {
+                    console.error('Error updating start month in database:', error);
+                }
+            }
+            
+            // Re-render to recalculate monthly distributions
+            renderProjects();
+            updateSummary();
+            updateDashboard();
+            showAlert('Start month updated. Monthly values redistributed.', 'success');
+        }
+    </script>
+</body>
+</html>
+

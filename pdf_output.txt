@@ -1,0 +1,27 @@
+﻿python : Traceback (most recent call last):
+At C:\Users\henri\AppData\Local\Temp\ps-script-58e09fbf-0541-4bdf-96f9-3840625551d8.ps1:79 char:32
++ cd "C:\Script\Financial tool"; python read_pdf.py 2>&1 | Out-File -En ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Script\Financial tool\read_pdf.py", line 26, in <module>
+    print(text[:2000])  # First 2000 chars
+    ~~~~~^^^^^^^^^^^^^
+  File "C:\Users\henri\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 41-42: character maps to <undefined>
+================================================================================
+PDF FILE ANALYSIS
+================================================================================
+
+File: PAC-EDGE-20-Growth-Strategy-Plan_Rev1.2.pdf
+
+Total pages: 11
+
+
+================================================================================
+PAGE 1
+================================================================================
+Error reading PDF: 'charmap' codec can't encode characters in position 41-42: character maps to <undefined>
